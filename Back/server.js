@@ -5,6 +5,7 @@ require('dotenv').config();
 const analyzeRoutes = require('./routes/analyze');
 const threatsRoutes = require('./routes/threats');
 const educateRoutes = require('./routes/educate');
+const deepfakeRoutes = require('./routes/deepfake');
 
 const app = express();
 const PORT = process.env.PORT || 5000;
@@ -27,6 +28,7 @@ app.use((req, _res, next) => {
 app.use('/api/analyze', analyzeRoutes);
 app.use('/api/threats', threatsRoutes);
 app.use('/api/educate', educateRoutes);
+app.use('/api/deepfake', deepfakeRoutes);
 
 // ── Health check ──
 app.get('/api/health', (_req, res) => {

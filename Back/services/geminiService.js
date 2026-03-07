@@ -148,8 +148,61 @@ async function getEducationalContent(topic) {
   return parseJSON(text);
 }
 
+// ──────────────────────────────────────────
+//  DEEPFAKE VIDEO ANALYSIS
+// ──────────────────────────────────────────
+async function analyzeDeepfake(videoUrl, description = '') {
+  const prompt = `You are TruthGuard AI, an expert deepfake detection system specialized in analyzing videos for AI-generated or manipulated content.
+
+You are given the following information about a video:
+- Video URL or source: ${videoUrl}
+- User description: ${description || 'No description provided'}
+
+Based on common deepfake indicators, analyze this video for potential manipulation. Consider:
+1. Facial inconsistencies (unnatural blinking, lip-sync issues, skin texture anomalies)
+2. Lighting and shadow inconsistencies
+3. Audio-visual sync issues
+4. Metadata anomalies (resolution changes, compression artifacts)
+5. Background warping or morphing
+6. Temporal inconsistencies (flickering, frame jumps)
+7. Source credibility and context
+
+Respond in STRICT JSON format (no markdown, no code fences) with this exact structure:
+{
+  "deepfakeScore": <number 0-100, 0=authentic, 100=definitely fake>,
+  "verdict": "<AUTHENTIC | LIKELY_AUTHENTIC | UNCERTAIN | LIKELY_DEEPFAKE | DEEPFAKE>",
+  "confidence": <number 0-100>,
+  "summary": "<2-3 sentence summary of findings>",
+  "indicators": [
+    {
+      "type": "<indicator name>",
+      "description": "<what was detected>",
+      "severity": "<LOW | MEDIUM | HIGH | CRITICAL>"
+    }
+  ],
+  "facialAnalysis": {
+    "lipSyncScore": <number 0-100>,
+    "blinkPatternScore": <number 0-100>,
+    "skinTextureScore": <number 0-100>,
+    "overallFacialScore": <number 0-100>
+  },
+  "audioAnalysis": {
+    "syncScore": <number 0-100>,
+    "naturalness": <number 0-100>,
+    "cloneDetection": <number 0-100>
+  },
+  "techniquesDetected": ["<list of AI generation techniques possibly used>"],
+  "recommendation": "<what the user should do>",
+  "educationalNote": "<brief explanation of deepfake indicators for media literacy>"
+}`;
+
+  const text = await generateWithAI(prompt);
+  return parseJSON(text);
+}
+
 module.exports = {
   analyzeContent,
   generateThreats,
   getEducationalContent,
+  analyzeDeepfake,
 };
