@@ -1,4 +1,5 @@
 import { useState, useEffect, useRef, useCallback } from 'react'
+import { Lang, t, languageNames } from './translations'
 
 /* ═══════════════════════════════════════════════════════════════ */
 /*  TRUTHGUARD AI — React + CSS Ultra-Premium Application        */
@@ -390,35 +391,68 @@ function useParallaxHero() {
 }
 
 // ──────────────── NAV ────────────────
-function Nav({ theme, toggleTheme }: { theme: string; toggleTheme: () => void }) {
+function Nav({ theme, toggleTheme, lang, setLang }: { theme: string; toggleTheme: () => void; lang: Lang; setLang: (l: Lang) => void }) {
+    const [langOpen, setLangOpen] = useState(false)
+    const langRef = useRef<HTMLDivElement>(null)
+
+    useEffect(() => {
+        const handleClick = (e: MouseEvent) => {
+            if (langRef.current && !langRef.current.contains(e.target as Node)) setLangOpen(false)
+        }
+        document.addEventListener('mousedown', handleClick)
+        return () => document.removeEventListener('mousedown', handleClick)
+    }, [])
+
     return (
         <nav className="nav">
             <div className="nav-logo">TRUTH<span>GUARD</span></div>
             <div className="nav-center">
-                <a href="#how">How It Works</a>
-                <a href="#scanner">Scanner</a>
-                <a href="#features">Features</a>
-                <a href="#education">Learn</a>
+                <a href="#how">{t(lang, 'navHow')}</a>
+                <a href="#scanner">{t(lang, 'navScanner')}</a>
+                <a href="#features">{t(lang, 'navFeatures')}</a>
+                <a href="#education">{t(lang, 'navLearn')}</a>
             </div>
             <div className="nav-right">
-                <div className="theme-toggle" onClick={toggleTheme} title={theme === 'dark' ? 'Switch to Light' : 'Switch to Dark'}>
+                {/* Language Selector */}
+                <div className="lang-selector" ref={langRef}>
+                    <button className="lang-btn" onClick={() => setLangOpen(!langOpen)} title="Change Language">
+                        <span className="lang-icon">🌐</span>
+                        <span className="lang-code">{lang.toUpperCase()}</span>
+                    </button>
+                    {langOpen && (
+                        <div className="lang-dropdown">
+                            {(Object.keys(languageNames) as Lang[]).map(l => (
+                                <button
+                                    key={l}
+                                    className={`lang-option ${lang === l ? 'active' : ''}`}
+                                    onClick={() => { setLang(l); setLangOpen(false) }}
+                                >
+                                    <span className="lang-option-code">{l.toUpperCase()}</span>
+                                    <span className="lang-option-name">{languageNames[l]}</span>
+                                </button>
+                            ))}
+                        </div>
+                    )}
+                </div>
+
+                <div className="theme-toggle" onClick={toggleTheme} title={theme === 'dark' ? t(lang, 'switchToLight') : t(lang, 'switchToDark')}>
                     <span className="toggle-icon sun">☀️</span>
                     <span className="toggle-icon moon">🌙</span>
                 </div>
-                <button className="nav-cta" onClick={() => document.getElementById('scanner')?.scrollIntoView({ behavior: 'smooth' })}>Try Free</button>
+                <button className="nav-cta" onClick={() => document.getElementById('scanner')?.scrollIntoView({ behavior: 'smooth' })}>{t(lang, 'navTryFree')}</button>
             </div>
         </nav>
     )
 }
 
 // ──────────────── HERO ────────────────
-function Hero() {
+function Hero({ lang }: { lang: Lang }) {
     return (
         <section className="hero" id="hero">
             <ParticleField />
             <div className="scanline" />
 
-            <div className="hero-eyebrow">AI-Powered Misinformation Detection</div>
+            <div className="hero-eyebrow">{t(lang, 'heroEyebrow')}</div>
 
             <h1 className="hero-title">
                 <span className="word-truth">TRUTH</span>
@@ -426,32 +460,31 @@ function Hero() {
             </h1>
 
             <p className="hero-sub">
-                Real-time detection of fake news &amp; misinformation across social media and messaging platforms.
-                Protecting India's digital citizens with AI that never sleeps.
+                {t(lang, 'heroSub')}
             </p>
 
             <div className="hero-actions">
-                <button className="btn-primary magnetic" onClick={() => document.getElementById('scanner')?.scrollIntoView({ behavior: 'smooth' })}>Analyze Content</button>
-                <button className="btn-secondary magnetic">Watch Demo</button>
+                <button className="btn-primary magnetic" onClick={() => document.getElementById('scanner')?.scrollIntoView({ behavior: 'smooth' })}>{t(lang, 'heroAnalyze')}</button>
+                <button className="btn-secondary magnetic">{t(lang, 'heroDemo')}</button>
             </div>
 
             <div className="hero-stats">
                 <div className="stat">
                     <span className="stat-num">98.4%</span>
-                    <span className="stat-label">Accuracy Rate</span>
+                    <span className="stat-label">{t(lang, 'heroAccuracy')}</span>
                 </div>
                 <div className="stat">
                     <span className="stat-num">2.4M+</span>
-                    <span className="stat-label">Articles Scanned</span>
+                    <span className="stat-label">{t(lang, 'heroArticles')}</span>
                 </div>
                 <div className="stat">
                     <span className="stat-num">847+</span>
-                    <span className="stat-label">Threats Blocked Today</span>
+                    <span className="stat-label">{t(lang, 'heroThreats')}</span>
                 </div>
             </div>
 
             <div className="scroll-hint">
-                <span>SCROLL</span>
+                <span>{t(lang, 'heroScroll')}</span>
                 <div className="scroll-line" />
             </div>
         </section>
@@ -459,11 +492,11 @@ function Hero() {
 }
 
 // ──────────────── MARQUEE ────────────────
-const marqueeItems = [
-    'Fake News Detection', 'Source Verification', 'Deepfake Analysis', 'Sentiment Bias Detection',
-    'Credibility Scoring', 'Real-time Alerts', 'Manipulated Media', 'Health Misinformation', 'Financial Scam Detection'
-]
-function Marquee() {
+function Marquee({ lang }: { lang: Lang }) {
+    const marqueeItems = [
+        t(lang, 'marquee1'), t(lang, 'marquee2'), t(lang, 'marquee3'), t(lang, 'marquee4'),
+        t(lang, 'marquee5'), t(lang, 'marquee6'), t(lang, 'marquee7'), t(lang, 'marquee8'), t(lang, 'marquee9')
+    ]
     return (
         <div className="marquee-wrap">
             <div className="marquee-track">
@@ -476,20 +509,19 @@ function Marquee() {
 }
 
 // ──────────────── HOW IT WORKS ────────────────
-const steps = [
-    { num: '01', icon: '📥', title: 'Content Ingestion', desc: 'Paste URLs, text, images, or videos. Our multimodal AI pipeline processes all formats simultaneously — including Hindi, Tamil, Telugu, and 12 regional languages.' },
-    { num: '02', icon: '🧠', title: 'Neural Analysis', desc: 'Our transformer-based model cross-references 47 credibility signals — tone, source history, claim consistency, image metadata, and linguistic manipulation patterns.' },
-    { num: '03', icon: '🔍', title: 'Source Mapping', desc: 'Traces claims to original sources using our curated knowledge graph of 2.8M verified facts from 12,000 trusted outlets and government databases.' },
-    { num: '04', icon: '📊', title: 'Truth Score', desc: 'Delivers a 0–100 credibility score with category breakdown, manipulation technique identification, and an educational explainer for media literacy.' },
-]
-
-function HowItWorks() {
+function HowItWorks({ lang }: { lang: Lang }) {
+    const steps = [
+        { num: '01', icon: '📥', title: t(lang, 'step1Title'), desc: t(lang, 'step1Desc') },
+        { num: '02', icon: '🧠', title: t(lang, 'step2Title'), desc: t(lang, 'step2Desc') },
+        { num: '03', icon: '🔍', title: t(lang, 'step3Title'), desc: t(lang, 'step3Desc') },
+        { num: '04', icon: '📊', title: t(lang, 'step4Title'), desc: t(lang, 'step4Desc') },
+    ]
     return (
         <section className="section how-section" id="how">
-            <div className="section-label reveal">Process</div>
-            <h2 className="section-title reveal">HOW IT<br /><span className="highlight">WORKS</span></h2>
+            <div className="section-label reveal">{t(lang, 'howLabel')}</div>
+            <h2 className="section-title reveal">{t(lang, 'howTitle1')}<br /><span className="highlight">{t(lang, 'howTitle2')}</span></h2>
             <p className="reveal" style={{ maxWidth: 520, color: 'var(--text-secondary)', fontSize: 16, lineHeight: 1.7, marginTop: 16 }}>
-                Four intelligent steps transform any suspicious content into a verified truth score in under 3 seconds.
+                {t(lang, 'howSubtitle')}
             </p>
             <div className="steps-grid">
                 {steps.map((s, i) => (
@@ -536,7 +568,7 @@ interface DeepfakeResult {
     educationalNote: string
 }
 
-function Scanner() {
+function Scanner({ lang }: { lang: Lang }) {
     const [scanMode, setScanMode] = useState<'text' | 'video'>('text')
 
     // Text scanner state
@@ -649,21 +681,21 @@ function Scanner() {
 
     return (
         <section className="section scanner-section" id="scanner">
-            <div className="section-label reveal">Live Demo</div>
+            <div className="section-label reveal">{t(lang, 'scannerLabel')}</div>
             <div className="scanner-inner">
                 <div className="reveal-left">
-                    <h2 className="section-title">SCAN ANY<br /><span className="highlight-warm">CONTENT</span></h2>
+                    <h2 className="section-title">{t(lang, 'scannerTitle1')}<br /><span className="highlight-warm">{t(lang, 'scannerTitle2')}</span></h2>
                     <p style={{ color: 'var(--text-secondary)', fontSize: 15, lineHeight: 1.8, margin: '20px 0 32px' }}>
-                        Paste any news headline, social media post, WhatsApp message, or video link and get an instant AI-powered analysis.
+                        {t(lang, 'scannerDesc')}
                     </p>
 
                     {/* ── MODE TABS ── */}
                     <div className="scanner-tabs">
                         <button className={`scanner-tab ${scanMode === 'text' ? 'active' : ''}`} onClick={() => setScanMode('text')}>
-                            <span className="tab-icon">📝</span> Text Analysis
+                            <span className="tab-icon">📝</span> {t(lang, 'tabText')}
                         </button>
                         <button className={`scanner-tab ${scanMode === 'video' ? 'active' : ''}`} onClick={() => setScanMode('video')}>
-                            <span className="tab-icon">🎬</span> Deepfake Video Checker
+                            <span className="tab-icon">🎬</span> {t(lang, 'tabVideo')}
                         </button>
                     </div>
 
@@ -674,10 +706,10 @@ function Scanner() {
                             className="scanner-textarea"
                             value={input}
                             onChange={e => setInput(e.target.value)}
-                            placeholder={'Paste suspicious content here...\n\ne.g. "Government bans all online payments from midnight tonight — forward to your contacts!"'}
+                            placeholder={t(lang, 'textPlaceholder')}
                         />
                         <button className="scan-btn" onClick={runScan} disabled={scanning}>
-                            {scanning ? '⟳  Gemini AI Analyzing...' : results ? '✓  Analysis Complete — Scan Again' : '⟶  Analyze for Misinformation'}
+                            {scanning ? t(lang, 'scanBtnScanning') : results ? t(lang, 'scanBtnDone') : t(lang, 'scanBtnAnalyze')}
                         </button>
 
                         {error && (
@@ -690,15 +722,15 @@ function Scanner() {
                             <div className="scan-indicators" style={{ animation: 'fadeUp 0.4s ease' }}>
                                 <div className="indicator">
                                     <span className="indicator-val red">{results.fake}</span>
-                                    <div className="indicator-label">Fake Probability</div>
+                                    <div className="indicator-label">{t(lang, 'fakeProbability')}</div>
                                 </div>
                                 <div className="indicator">
                                     <span className="indicator-val yellow">{results.bias}</span>
-                                    <div className="indicator-label">Bias Level</div>
+                                    <div className="indicator-label">{t(lang, 'biasLevel')}</div>
                                 </div>
                                 <div className="indicator">
                                     <span className="indicator-val green">{results.trust}</span>
-                                    <div className="indicator-label">Trust Score</div>
+                                    <div className="indicator-label">{t(lang, 'trustScore')}</div>
                                 </div>
                             </div>
                         )}
@@ -707,18 +739,18 @@ function Scanner() {
                             <div style={{ marginTop: 20, animation: 'fadeUp 0.5s ease' }}>
                                 <div style={{ padding: 20, background: 'var(--glass-bg)', border: '1px solid var(--glass-border)', marginBottom: 12 }}>
                                     <div style={{ fontFamily: "'Space Mono', monospace", fontSize: 10, letterSpacing: 2, textTransform: 'uppercase' as const, color: 'var(--accent)', marginBottom: 8 }}>
-                                        AI VERDICT: {fullAnalysis.verdict}
+                                        {t(lang, 'aiVerdict')}: {fullAnalysis.verdict}
                                     </div>
                                     <div style={{ fontSize: 14, lineHeight: 1.7, color: 'var(--text-secondary)' }}>{fullAnalysis.summary}</div>
                                 </div>
                                 {fullAnalysis.manipulationTechniques?.length > 0 && (
                                     <div style={{ padding: 20, background: 'rgba(74,222,128,0.04)', border: '1px solid rgba(74,222,128,0.12)', marginBottom: 12 }}>
                                         <div style={{ fontFamily: "'Space Mono', monospace", fontSize: 10, letterSpacing: 2, textTransform: 'uppercase' as const, color: 'var(--danger)', marginBottom: 10 }}>
-                                            ⚡ Manipulation Techniques Detected
+                                            {t(lang, 'manipulationDetected')}
                                         </div>
-                                        {fullAnalysis.manipulationTechniques.map((t, i) => (
+                                        {fullAnalysis.manipulationTechniques.map((mt, i) => (
                                             <div key={i} style={{ fontSize: 13, color: 'var(--text-secondary)', marginBottom: 6 }}>
-                                                <strong style={{ color: 'var(--text-primary)' }}>{t.technique}</strong> ({t.severity}) — {t.description}
+                                                <strong style={{ color: 'var(--text-primary)' }}>{mt.technique}</strong> ({mt.severity}) — {mt.description}
                                             </div>
                                         ))}
                                     </div>
@@ -726,7 +758,7 @@ function Scanner() {
                                 {fullAnalysis.educationalNote && (
                                     <div style={{ padding: 20, background: 'rgba(74,222,128,0.04)', border: '1px solid rgba(74,222,128,0.12)' }}>
                                         <div style={{ fontFamily: "'Space Mono', monospace", fontSize: 10, letterSpacing: 2, textTransform: 'uppercase' as const, color: 'var(--accent)', marginBottom: 8 }}>
-                                            📚 Learn from this
+                                            {t(lang, 'learnFromThis')}
                                         </div>
                                         <div style={{ fontSize: 13, lineHeight: 1.7, color: 'var(--text-secondary)' }}>{fullAnalysis.educationalNote}</div>
                                     </div>
@@ -741,7 +773,7 @@ function Scanner() {
                     <div className="scanner-ui deepfake-ui">
                         <div className="deepfake-header">
                             <span className="deepfake-icon">🛡️</span>
-                            <span>DEEPFAKE DETECTION ENGINE</span>
+                            <span>{t(lang, 'deepfakeEngine')}</span>
                         </div>
 
                         <input
@@ -749,7 +781,7 @@ function Scanner() {
                             type="text"
                             value={videoUrl}
                             onChange={e => setVideoUrl(e.target.value)}
-                            placeholder="Paste video URL (YouTube, Twitter/X, Instagram, Facebook...)"
+                            placeholder={t(lang, 'videoUrlPlaceholder')}
                         />
 
                         <textarea
@@ -757,11 +789,11 @@ function Scanner() {
                             style={{ height: 80 }}
                             value={videoDesc}
                             onChange={e => setVideoDesc(e.target.value)}
-                            placeholder="Optional: Describe the video content (who appears, what is said, context)..."
+                            placeholder={t(lang, 'videoDescPlaceholder')}
                         />
 
                         <button className="scan-btn deepfake-scan-btn" onClick={runDeepfakeScan} disabled={videoScanning}>
-                            {videoScanning ? '⟳  Analyzing Video for Deepfakes...' : deepfakeResult ? '✓  Analysis Complete — Scan Again' : '🎬  Analyze Video for Deepfake'}
+                            {videoScanning ? t(lang, 'deepfakeBtnScanning') : deepfakeResult ? t(lang, 'deepfakeBtnDone') : t(lang, 'deepfakeBtnAnalyze')}
                         </button>
 
                         {videoError && (
@@ -788,7 +820,7 @@ function Scanner() {
                                         </svg>
                                         <div className="deepfake-score-text">
                                             <span style={{ color: getScoreColor(deepfakeResult.deepfakeScore) }}>{deepfakeResult.deepfakeScore}%</span>
-                                            <small>Fake Score</small>
+                                            <small>{t(lang, 'fakeScore')}</small>
                                         </div>
                                     </div>
                                     <div className="deepfake-verdict-info">
@@ -796,7 +828,7 @@ function Scanner() {
                                             {deepfakeResult.verdict.replace(/_/g, ' ')}
                                         </div>
                                         <div style={{ fontSize: 13, color: 'var(--text-muted)', marginBottom: 8 }}>
-                                            Confidence: {deepfakeResult.confidence}%
+                                            {t(lang, 'confidence')}: {deepfakeResult.confidence}%
                                         </div>
                                         <div style={{ fontSize: 14, lineHeight: 1.7, color: 'var(--text-secondary)' }}>
                                             {deepfakeResult.summary}
@@ -806,12 +838,12 @@ function Scanner() {
 
                                 {/* Facial Analysis Bars */}
                                 <div className="deepfake-analysis-card">
-                                    <div className="deepfake-card-header">👤 Facial Analysis</div>
+                                    <div className="deepfake-card-header">{t(lang, 'facialAnalysis')}</div>
                                     {[
-                                        { label: 'Lip Sync', score: deepfakeResult.facialAnalysis.lipSyncScore },
-                                        { label: 'Blink Pattern', score: deepfakeResult.facialAnalysis.blinkPatternScore },
-                                        { label: 'Skin Texture', score: deepfakeResult.facialAnalysis.skinTextureScore },
-                                        { label: 'Overall Facial', score: deepfakeResult.facialAnalysis.overallFacialScore },
+                                        { label: t(lang, 'lipSync'), score: deepfakeResult.facialAnalysis.lipSyncScore },
+                                        { label: t(lang, 'blinkPattern'), score: deepfakeResult.facialAnalysis.blinkPatternScore },
+                                        { label: t(lang, 'skinTexture'), score: deepfakeResult.facialAnalysis.skinTextureScore },
+                                        { label: t(lang, 'overallFacial'), score: deepfakeResult.facialAnalysis.overallFacialScore },
                                     ].map((item, i) => (
                                         <div className="deepfake-bar-row" key={i}>
                                             <span className="deepfake-bar-label">{item.label}</span>
@@ -825,11 +857,11 @@ function Scanner() {
 
                                 {/* Audio Analysis */}
                                 <div className="deepfake-analysis-card">
-                                    <div className="deepfake-card-header">🔊 Audio Analysis</div>
+                                    <div className="deepfake-card-header">{t(lang, 'audioAnalysis')}</div>
                                     {[
-                                        { label: 'AV Sync', score: deepfakeResult.audioAnalysis.syncScore },
-                                        { label: 'Naturalness', score: deepfakeResult.audioAnalysis.naturalness },
-                                        { label: 'Voice Clone', score: deepfakeResult.audioAnalysis.cloneDetection },
+                                        { label: t(lang, 'avSync'), score: deepfakeResult.audioAnalysis.syncScore },
+                                        { label: t(lang, 'naturalness'), score: deepfakeResult.audioAnalysis.naturalness },
+                                        { label: t(lang, 'voiceClone'), score: deepfakeResult.audioAnalysis.cloneDetection },
                                     ].map((item, i) => (
                                         <div className="deepfake-bar-row" key={i}>
                                             <span className="deepfake-bar-label">{item.label}</span>
@@ -844,7 +876,7 @@ function Scanner() {
                                 {/* Indicators */}
                                 {deepfakeResult.indicators?.length > 0 && (
                                     <div className="deepfake-analysis-card">
-                                        <div className="deepfake-card-header">⚠️ Deepfake Indicators</div>
+                                        <div className="deepfake-card-header">{t(lang, 'deepfakeIndicators')}</div>
                                         {deepfakeResult.indicators.map((ind, i) => (
                                             <div className="deepfake-indicator-item" key={i}>
                                                 <span className={`deepfake-severity ${ind.severity.toLowerCase()}`}>{ind.severity}</span>
@@ -860,7 +892,7 @@ function Scanner() {
                                 {/* Techniques Detected */}
                                 {deepfakeResult.techniquesDetected?.length > 0 && (
                                     <div className="deepfake-analysis-card">
-                                        <div className="deepfake-card-header">🤖 AI Techniques Detected</div>
+                                        <div className="deepfake-card-header">{t(lang, 'aiTechniques')}</div>
                                         <div className="deepfake-techniques">
                                             {deepfakeResult.techniquesDetected.map((tech, i) => (
                                                 <span className="deepfake-tech-tag" key={i}>{tech}</span>
@@ -873,7 +905,7 @@ function Scanner() {
                                 {deepfakeResult.recommendation && (
                                     <div style={{ padding: 20, background: 'rgba(240,96,112,0.04)', border: '1px solid rgba(240,96,112,0.12)', marginBottom: 12 }}>
                                         <div style={{ fontFamily: "'Space Mono', monospace", fontSize: 10, letterSpacing: 2, textTransform: 'uppercase' as const, color: 'var(--danger)', marginBottom: 8 }}>
-                                            🚨 Recommendation
+                                            {t(lang, 'recommendation')}
                                         </div>
                                         <div style={{ fontSize: 13, lineHeight: 1.7, color: 'var(--text-secondary)' }}>{deepfakeResult.recommendation}</div>
                                     </div>
@@ -881,7 +913,7 @@ function Scanner() {
                                 {deepfakeResult.educationalNote && (
                                     <div style={{ padding: 20, background: 'rgba(74,222,128,0.04)', border: '1px solid rgba(74,222,128,0.12)' }}>
                                         <div style={{ fontFamily: "'Space Mono', monospace", fontSize: 10, letterSpacing: 2, textTransform: 'uppercase' as const, color: 'var(--accent)', marginBottom: 8 }}>
-                                            📚 How to Spot Deepfakes
+                                            {t(lang, 'howToSpotDeepfakes')}
                                         </div>
                                         <div style={{ fontSize: 13, lineHeight: 1.7, color: 'var(--text-secondary)' }}>{deepfakeResult.educationalNote}</div>
                                     </div>
@@ -925,7 +957,7 @@ function Scanner() {
                         </svg>
                         <div className="radar-center">
                             <span className="radar-pct">{fullAnalysis ? fullAnalysis.overallScore + '%' : '94%'}</span>
-                            <span className="radar-pct-label">{fullAnalysis ? 'Credibility' : 'Accuracy'}</span>
+                            <span className="radar-pct-label">{fullAnalysis ? t(lang, 'credibility') : t(lang, 'accuracy')}</span>
                         </div>
                     </div>
 
@@ -936,7 +968,7 @@ function Scanner() {
                     </div>
 
                     <div className="neural-status">
-                        {scanning ? 'GEMINI AI PROCESSING' : 'NEURAL NETWORK ACTIVE'}<span className="type-cursor" />
+                        {scanning ? t(lang, 'geminiProcessing') : t(lang, 'neuralActive')}<span className="type-cursor" />
                     </div>
                 </div>
             </div>
@@ -945,20 +977,23 @@ function Scanner() {
 }
 
 // ──────────────── FEATURES ────────────────
-const features = [
-    { emoji: '🔬', title: 'Deepfake Video Analysis', desc: 'Frame-by-frame forensic analysis detects AI-generated or manipulated video content using facial inconsistency models and metadata examination.', tag: 'Computer Vision', comingSoon: false },
-    { emoji: '💬', title: 'WhatsApp Message Scanner', desc: 'Directly paste forwarded messages from WhatsApp and Telegram. Detects emotionally manipulative language patterns common in viral misinformation chains.', tag: 'NLP Engine', comingSoon: true },
-    { emoji: '🌐', title: 'Multilingual Indian Language Support', desc: 'Full analysis in Hindi, Tamil, Telugu, Bengali, Marathi, Kannada, Gujarati, Malayalam, Odia, Punjabi, Urdu, and Assamese.', tag: '22 Languages', comingSoon: true },
-    { emoji: '📡', title: 'Real-time Social Media Monitoring', desc: 'Continuous scanning of Twitter/X, Facebook, YouTube, and Instagram for trending misinformation clusters before they go viral.', tag: 'Live Stream', comingSoon: true },
-    { emoji: '🏥', title: 'Health Misinformation Shield', desc: 'Specialized detection for medical misinformation — unproven treatments, false vaccine claims, and quackery targeting vulnerable populations.', tag: 'WHO Verified', comingSoon: true },
-    { emoji: '📚', title: 'Media Literacy Education Engine', desc: 'Every scan comes with a detailed explainer teaching users HOW the content was manipulative — building long-term critical thinking skills.', tag: 'EdTech Layer', comingSoon: true },
-]
+const featureEmojis = ['🔬', '💬', '🌐', '📡', '🏥', '📚']
+const featureTags = ['Computer Vision', 'NLP Engine', '22 Languages', 'Live Stream', 'WHO Verified', 'EdTech Layer']
+const featureComingSoon = [false, true, true, true, true, true]
 
-function Features() {
+function Features({ lang }: { lang: Lang }) {
+    const features = [
+        { emoji: featureEmojis[0], title: t(lang, 'feat1Title'), desc: t(lang, 'feat1Desc'), tag: featureTags[0], comingSoon: featureComingSoon[0] },
+        { emoji: featureEmojis[1], title: t(lang, 'feat2Title'), desc: t(lang, 'feat2Desc'), tag: featureTags[1], comingSoon: featureComingSoon[1] },
+        { emoji: featureEmojis[2], title: t(lang, 'feat3Title'), desc: t(lang, 'feat3Desc'), tag: featureTags[2], comingSoon: featureComingSoon[2] },
+        { emoji: featureEmojis[3], title: t(lang, 'feat4Title'), desc: t(lang, 'feat4Desc'), tag: featureTags[3], comingSoon: featureComingSoon[3] },
+        { emoji: featureEmojis[4], title: t(lang, 'feat5Title'), desc: t(lang, 'feat5Desc'), tag: featureTags[4], comingSoon: featureComingSoon[4] },
+        { emoji: featureEmojis[5], title: t(lang, 'feat6Title'), desc: t(lang, 'feat6Desc'), tag: featureTags[5], comingSoon: featureComingSoon[5] },
+    ]
     return (
         <section className="section features-section" id="features">
-            <div className="section-label reveal">Capabilities</div>
-            <h2 className="section-title reveal">BUILT TO<br /><span className="highlight-violet">PROTECT</span></h2>
+            <div className="section-label reveal">{t(lang, 'featuresLabel')}</div>
+            <h2 className="section-title reveal">{t(lang, 'featuresTitle1')}<br /><span className="highlight-violet">{t(lang, 'featuresTitle2')}</span></h2>
             <div className="features-grid">
                 {features.map((f, i) => (
                     <div className="feat-card feat-chip reveal" key={i} style={{ transitionDelay: `${i * 0.08}s` }}>
@@ -975,7 +1010,7 @@ function Features() {
                             <span className="feat-tag coming-soon">
                                 <span className="liquid-bg" />
                                 <span className="liquid-wave" />
-                                Coming Soon
+                                {t(lang, 'comingSoon')}
                             </span>
                         ) : (
                             <span className="feat-tag active-tag">{f.tag}</span>
@@ -996,7 +1031,7 @@ const fallbackThreats = [
     { level: 'low', label: 'LOW', title: 'Slightly misleading headline about RBI interest rate changes', meta: 'Financial news sites · 45K shares · 12 hours ago', pct: '31%' },
 ]
 
-function Threats() {
+function Threats({ lang }: { lang: Lang }) {
     const [threats, setThreats] = useState(fallbackThreats)
     const [lastUpdated, setLastUpdated] = useState('3s ago')
 
@@ -1005,12 +1040,12 @@ function Threats() {
             .then(r => r.json())
             .then(data => {
                 if (data.success && data.threats) {
-                    setThreats(data.threats.map((t: { level: string; title: string; platform: string; shares: string; timeAgo: string; fakeProbability: number }) => ({
-                        level: t.level,
-                        label: t.level === 'high' ? 'HIGH' : t.level === 'medium' ? 'MED' : 'LOW',
-                        title: t.title,
-                        meta: `${t.platform} · ${t.shares} shares · ${t.timeAgo}`,
-                        pct: t.fakeProbability + '%',
+                    setThreats(data.threats.map((th: { level: string; title: string; platform: string; shares: string; timeAgo: string; fakeProbability: number }) => ({
+                        level: th.level,
+                        label: th.level === 'high' ? 'HIGH' : th.level === 'medium' ? 'MED' : 'LOW',
+                        title: th.title,
+                        meta: `${th.platform} · ${th.shares} shares · ${th.timeAgo}`,
+                        pct: th.fakeProbability + '%',
                     })))
                     setLastUpdated('just now')
                 }
@@ -1022,23 +1057,23 @@ function Threats() {
         <section className="section threats-section" id="threats">
             <div className="threats-header">
                 <div>
-                    <div className="section-label">Live Feed</div>
-                    <h2 className="section-title" style={{ fontSize: 48 }}>ACTIVE THREATS</h2>
+                    <div className="section-label">{t(lang, 'threatsLabel')}</div>
+                    <h2 className="section-title" style={{ fontSize: 48 }}>{t(lang, 'threatsTitle')}</h2>
                 </div>
                 <div className="live-badge">
                     <div className="live-dot" />
-                    LIVE · Updated {lastUpdated}
+                    {t(lang, 'liveUpdated')} {lastUpdated}
                 </div>
             </div>
             <div className="threat-list">
-                {threats.map((t, i) => (
-                    <div className={`threat-item ${t.level} reveal`} key={i} style={{ transitionDelay: `${i * 0.08}s` }}>
-                        <div className="threat-level">{t.label}</div>
+                {threats.map((th, i) => (
+                    <div className={`threat-item ${th.level} reveal`} key={i} style={{ transitionDelay: `${i * 0.08}s` }}>
+                        <div className="threat-level">{th.label}</div>
                         <div className="threat-content">
-                            <div className="threat-title-text">{t.title}</div>
-                            <div className="threat-meta">{t.meta}</div>
+                            <div className="threat-title-text">{th.title}</div>
+                            <div className="threat-meta">{th.meta}</div>
                         </div>
-                        <div className="threat-pct">{t.pct}</div>
+                        <div className="threat-pct">{th.pct}</div>
                     </div>
                 ))}
             </div>
@@ -1047,66 +1082,20 @@ function Threats() {
 }
 
 // ──────────────── EDUCATION ────────────────
-const eduData = [
-    {
-        tabTitle: 'Emotional Manipulation',
-        panelTitle: ['EMOTIONAL ', 'MANIPULATION'],
-        body: 'Misinformation thrives on triggering fear, anger, and outrage because emotional states reduce critical thinking. Manipulative content deliberately uses hyperbolic language and worst-case framing.',
-        checks: [
-            'Look for all-caps words, excessive exclamation marks, and urgent "share before it\'s deleted" calls to action',
-            'Pause before sharing anything that makes you feel a sudden surge of fear or outrage — that feeling is the weapon',
-            'Ask: "If this were true, would I have heard about it from a verified source first?"',
-        ]
-    },
-    {
-        tabTitle: 'Source Spoofing',
-        panelTitle: ['SOURCE ', 'SPOOFING'],
-        body: 'Fake news sites mimic legitimate outlets using similar names, logos, and formatting. URLs like "ndtv-live.net" or "abcnewslive24.com" are designed to deceive at a glance.',
-        checks: [
-            'Always check the full URL — look for misspellings or extra words like "-live", "-real", "-today"',
-            "Verify the story exists on the outlet's official verified social media profiles",
-            "Use TruthGuard's source database to instantly check a domain's credibility history",
-        ]
-    },
-    {
-        tabTitle: 'Out-of-Context Imagery',
-        panelTitle: ['OUT-OF-CONTEXT ', 'IMAGERY'],
-        body: 'Real photos from old events, different countries, or unrelated incidents are often repurposed with false captions to "prove" a fabricated narrative. This is the most common technique in India.',
-        checks: [
-            'Reverse image search any viral photo using Google Images or TinEye before sharing',
-            'Check image metadata — creation date and location can expose old or foreign images',
-            'TruthGuard automatically performs reverse search and metadata analysis on every image upload',
-        ]
-    },
-    {
-        tabTitle: 'Statistical Deception',
-        panelTitle: ['STATISTICAL ', 'DECEPTION'],
-        body: 'Real data can be weaponized through cherry-picking, misleading graphs, omitting baselines, and framing correlations as causation. Even accurate numbers can tell dangerous lies.',
-        checks: [
-            'Always ask "compared to what?" — percentages without baselines are meaningless',
-            'Check if charts start at zero — truncated axes make small differences look massive',
-            'Find the original study or government report — summaries are often selectively quoted',
-        ]
-    },
-    {
-        tabTitle: 'Astroturfing',
-        panelTitle: ['ASTRO', 'TURFING'],
-        body: 'Bot networks and coordinated fake accounts manufacture the illusion of public consensus. When thousands of accounts suddenly post identical content, it\'s often an organized disinformation campaign.',
-        checks: [
-            'Check account ages and post histories — recently created accounts with no personal content are red flags',
-            'Identical phrasing across many accounts indicates coordinated inauthentic behavior',
-            'Trending ≠ True. Popularity is manufactured — always verify with independent sources',
-        ]
-    },
-]
-
-function Education() {
+function Education({ lang }: { lang: Lang }) {
     const [activeTab, setActiveTab] = useState(0)
+    const eduData = [
+        { tabTitle: t(lang, 'edu1Tab'), panelTitle: [t(lang, 'edu1Title1'), t(lang, 'edu1Title2')], body: t(lang, 'edu1Body'), checks: [t(lang, 'edu1Check1'), t(lang, 'edu1Check2'), t(lang, 'edu1Check3')] },
+        { tabTitle: t(lang, 'edu2Tab'), panelTitle: [t(lang, 'edu2Title1'), t(lang, 'edu2Title2')], body: t(lang, 'edu2Body'), checks: [t(lang, 'edu2Check1'), t(lang, 'edu2Check2'), t(lang, 'edu2Check3')] },
+        { tabTitle: t(lang, 'edu3Tab'), panelTitle: [t(lang, 'edu3Title1'), t(lang, 'edu3Title2')], body: t(lang, 'edu3Body'), checks: [t(lang, 'edu3Check1'), t(lang, 'edu3Check2'), t(lang, 'edu3Check3')] },
+        { tabTitle: t(lang, 'edu4Tab'), panelTitle: [t(lang, 'edu4Title1'), t(lang, 'edu4Title2')], body: t(lang, 'edu4Body'), checks: [t(lang, 'edu4Check1'), t(lang, 'edu4Check2'), t(lang, 'edu4Check3')] },
+        { tabTitle: t(lang, 'edu5Tab'), panelTitle: [t(lang, 'edu5Title1'), t(lang, 'edu5Title2')], body: t(lang, 'edu5Body'), checks: [t(lang, 'edu5Check1'), t(lang, 'edu5Check2'), t(lang, 'edu5Check3')] },
+    ]
 
     return (
         <section className="section education-section" id="education">
-            <div className="section-label reveal">Media Literacy</div>
-            <h2 className="section-title reveal">SPOT THE<br /><span className="highlight-warning">LIE</span></h2>
+            <div className="section-label reveal">{t(lang, 'eduLabel')}</div>
+            <h2 className="section-title reveal">{t(lang, 'eduTitle1')}<br /><span className="highlight-warning">{t(lang, 'eduTitle2')}</span></h2>
             <div className="education-grid">
                 <div className="edu-tabs reveal-left">
                     {eduData.map((e, i) => (
@@ -1138,14 +1127,14 @@ function Education() {
 }
 
 // ──────────────── STATS ROW ────────────────
-function StatsRow() {
+function StatsRow({ lang }: { lang: Lang }) {
     return (
         <div className="stats-row reveal-scale">
             {[
-                { num: '2.4M+', label: 'Articles Analyzed' },
-                { num: '98.4%', label: 'Detection Accuracy' },
-                { num: '22', label: 'Indian Languages' },
-                { num: '3s', label: 'Avg Analysis Time' },
+                { num: '2.4M+', label: t(lang, 'statArticles') },
+                { num: '98.4%', label: t(lang, 'statAccuracy') },
+                { num: '22', label: t(lang, 'statLanguages') },
+                { num: '3s', label: t(lang, 'statTime') },
             ].map((s, i) => (
                 <div className="big-stat" key={i}>
                     <span className="big-num">{s.num}</span>
@@ -1164,22 +1153,22 @@ const testimonials = [
     { text: "We integrated TruthGuard's API into our platform and saw a 73% reduction in flagged misinformation reports within the first month.", name: 'Arjun Joshi', role: 'CTO, ShareChat', initials: 'AJ' },
 ]
 
-function Testimonials() {
+function Testimonials({ lang }: { lang: Lang }) {
     return (
         <section className="section testimonials-section" id="testimonials">
-            <div className="section-label reveal">Impact</div>
-            <h2 className="section-title reveal">TRUSTED BY<br /><span className="highlight-violet">THOUSANDS</span></h2>
+            <div className="section-label reveal">{t(lang, 'testiLabel')}</div>
+            <h2 className="section-title reveal">{t(lang, 'testiTitle1')}<br /><span className="highlight-violet">{t(lang, 'testiTitle2')}</span></h2>
             <div className="testi-scroll-wrap">
                 <div className="testi-scroll-track">
-                    {[...testimonials, ...testimonials].map((t, i) => (
+                    {[...testimonials, ...testimonials].map((tm, i) => (
                         <div className="testi-card" key={i}>
                             <span className="quote-mark">"</span>
-                            <div className="testi-text">{t.text}</div>
+                            <div className="testi-text">{tm.text}</div>
                             <div className="testi-author">
-                                <div className="testi-avatar">{t.initials}</div>
+                                <div className="testi-avatar">{tm.initials}</div>
                                 <div>
-                                    <div className="testi-name">{t.name}</div>
-                                    <div className="testi-role">{t.role}</div>
+                                    <div className="testi-name">{tm.name}</div>
+                                    <div className="testi-role">{tm.role}</div>
                                 </div>
                             </div>
                         </div>
@@ -1193,7 +1182,8 @@ function Testimonials() {
 }
 
 // ──────────────── CTA ────────────────
-function CTA() {
+function CTA({ lang }: { lang: Lang }) {
+    const ctaParts = t(lang, 'ctaTitle').split('\n')
     return (
         <section className="section cta-section" id="cta">
             <div className="cta-bg-orb orb1" />
@@ -1202,30 +1192,30 @@ function CTA() {
                 fontFamily: "'Space Mono', monospace", fontSize: 11, letterSpacing: 5,
                 textTransform: 'uppercase' as const, color: 'var(--accent)', marginBottom: 24, position: 'relative', zIndex: 1,
             }}>
-                Join the fight against fake news
+                {t(lang, 'ctaEyebrow')}
             </p>
-            <h2 className="cta-title reveal">DEFEND<br /><span>TRUTH</span><br />TOGETHER</h2>
+            <h2 className="cta-title reveal">{ctaParts[0]}<br /><span>{ctaParts[1]}</span><br />{ctaParts[2]}</h2>
             <p className="cta-sub reveal">
-                Free for individuals. Join 180,000 Indians who already use TruthGuard to fight misinformation every day.
+                {t(lang, 'ctaSub')}
             </p>
             <div className="cta-actions reveal">
-                <button className="btn-primary magnetic" style={{ fontSize: 14, padding: '22px 60px' }} onClick={() => document.getElementById('scanner')?.scrollIntoView({ behavior: 'smooth' })}>Get Started Free</button>
+                <button className="btn-primary magnetic" style={{ fontSize: 14, padding: '22px 60px' }} onClick={() => document.getElementById('scanner')?.scrollIntoView({ behavior: 'smooth' })}>{t(lang, 'ctaBtn')}</button>
             </div>
         </section>
     )
 }
 
 // ──────────────── FOOTER ────────────────
-function Footer() {
+function Footer({ lang }: { lang: Lang }) {
     return (
         <footer className="footer">
             <div className="footer-logo">TRUTH<span>GUARD</span> AI</div>
-            <div className="footer-copy">© 2025 TruthGuard. Built in India. Fighting for truth.</div>
+            <div className="footer-copy">{t(lang, 'footerCopy')}</div>
             <div className="footer-links">
-                <a href="#">Privacy</a>
-                <a href="#">API</a>
-                <a href="#">About</a>
-                <a href="#">Contact</a>
+                <a href="#">{t(lang, 'footerPrivacy')}</a>
+                <a href="#">{t(lang, 'footerAPI')}</a>
+                <a href="#">{t(lang, 'footerAbout')}</a>
+                <a href="#">{t(lang, 'footerContact')}</a>
             </div>
         </footer>
     )
@@ -1257,6 +1247,7 @@ function LightGreenTint({ theme }: { theme: string }) {
 // ──────────────── MAIN APP ────────────────
 export default function App() {
     const [theme, setTheme] = useState<'dark' | 'light'>('dark')
+    const [lang, setLang] = useState<Lang>('en')
 
     const toggleTheme = useCallback(() => {
         setTheme(prev => {
@@ -1276,18 +1267,18 @@ export default function App() {
             <ScrollPixelShield />
             <LightGreenTint theme={theme} />
             <BotCursor />
-            <Nav theme={theme} toggleTheme={toggleTheme} />
-            <Hero />
-            <Marquee />
-            <HowItWorks />
-            <Scanner />
-            <Features />
-            <Threats />
-            <Education />
-            <StatsRow />
-            <Testimonials />
-            <CTA />
-            <Footer />
+            <Nav theme={theme} toggleTheme={toggleTheme} lang={lang} setLang={setLang} />
+            <Hero lang={lang} />
+            <Marquee lang={lang} />
+            <HowItWorks lang={lang} />
+            <Scanner lang={lang} />
+            <Features lang={lang} />
+            <Threats lang={lang} />
+            <Education lang={lang} />
+            <StatsRow lang={lang} />
+            <Testimonials lang={lang} />
+            <CTA lang={lang} />
+            <Footer lang={lang} />
         </>
     )
 }
